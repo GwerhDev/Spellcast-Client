@@ -95,6 +95,35 @@ describe('useInfiniteList', () => {
     expect(latestResult.hasMore).toBe(false);
   });
 
+  it('keeps the pages it grew to when its caller builds the same list anew on every render', () => {
+    // As a list filtered inline in the render (the grimoire's): same items, a new array each time.
+    const source = Array.from({ length: 45 }, (_, i) => i);
+    function Rebuilding() {
+      latestResult = useInfiniteList(source.filter(() => true), 20);
+      return <div ref={latestResult.sentinelRef} data-testid="sentinel" />;
+    }
+    render(<Rebuilding />);
+
+    act(() => { MockIntersectionObserver.instances.at(-1)!.trigger(true); });
+    expect(latestResult.visible).toHaveLength(40);
+  });
+
+  it('keeps loading while the sentinel is still in view after a page grows (a tall screen)', () => {
+    const items = Array.from({ length: 70 }, (_, i) => i);
+    renderList(items, 20);
+
+    const first = MockIntersectionObserver.instances.at(-1)!;
+    act(() => { first.trigger(true); });
+    expect(latestResult.visible).toHaveLength(40);
+    // A real observer doesn't report again while nothing changes for it: the sentinel must be
+    // observed anew after growing (which reports at once that it's still in view).
+    const second = MockIntersectionObserver.instances.at(-1)!;
+    expect(second).not.toBe(first);
+    expect(first.disconnected).toBe(true);
+    act(() => { second.trigger(true); });
+    expect(latestResult.visible).toHaveLength(60);
+  });
+
   it('disconnects the observer on unmount', () => {
     const items = Array.from({ length: 45 }, (_, i) => i);
     const { unmount } = renderList(items, 20);
