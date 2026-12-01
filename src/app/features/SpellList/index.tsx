@@ -38,6 +38,8 @@ interface SpellListProps {
   onEmptyClick?: (additive: boolean) => void;
 }
 
+const GRIMOIRE_PAGE_SIZE = 12;
+
 export const SpellList: React.FC<SpellListProps> = ({ query = '', filter = 'local', docFilter = 'all', selectionMode, selectedIds = [], onToggleSelect, onSelectableIdsChange, onSpellCountChange, onItemModifiedClick, onBoxStart, onBoxChange, onEmptyClick }) => {
   // A card click opens the spell's detail in a modal (the same one the player's cover
   // opens), where all of its actions live.
@@ -104,7 +106,9 @@ export const SpellList: React.FC<SpellListProps> = ({ query = '', filter = 'loca
     if (docFilter === 'unprocessed') return !(d.listedPages?.present ?? d.pagesContent);
     return true;
   });
-  const { visible, hasMore, sentinelRef } = useInfiniteList(filtered);
+  // A dozen at a time: whole rows at any column count (2, 3, 4 or 6), and few covers to read at
+  // once; a screen with room for more keeps loading on its own until it's full.
+  const { visible, hasMore, sentinelRef } = useInfiniteList(filtered, GRIMOIRE_PAGE_SIZE);
 
   // TCORE-124: gates 3D corners for this whole grid -- passed straight to each SpellCard
   // below as show3D. See useCoverFrame3DSection/useCoverFrame3DGate for the actual
