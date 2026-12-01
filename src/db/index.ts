@@ -385,21 +385,46 @@ export const saveSpellToDB = async (spell: Omit<Spell, 'id' | 'createdAt' | 'pro
   });
 };
 
+// How many bytes a text takes in UTF-8, counted without copying it (a spell's pages can be
+// hundreds of MB, and encoding them only to measure them made listing several times slower).
+export const utf8Length = (text: string): number => {
+  let bytes = text.length;
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (code < 0x80) continue;
+    if (code < 0x800) { bytes += 1; continue; }
+    // A surrogate pair: 4 bytes for its two units. A lone half is written as U+FFFD, 3 bytes.
+    const next = text.charCodeAt(i + 1);
+    if (code >= 0xd800 && code <= 0xdbff && next >= 0xdc00 && next <= 0xdfff) i++;
+    bytes += 2;
+  }
+  return bytes;
+};
+
+const PAGE_ROOT = '"type":"doc"';
+// How many pages: each is a document (`"type":"doc"`, only ever a page's root -- in text or an
+// image's data a quote is escaped or can't appear). Found one after another, without splitting
+// the text into copies.
+const countPages = (text: string): number => {
+  let count = 0;
+  for (let at = text.indexOf(PAGE_ROOT); at !== -1; at = text.indexOf(PAGE_ROOT, at + PAGE_ROOT.length)) count++;
+  return count;
+};
+
 // A spell as a list shows it: without its pages (all of a spell's pages, images included,
-// can be hundreds of MB), only whether it has them, how many, and their size. Counted without
-// parsing them: each page is a document (`"type":"doc"`, only ever a page's root -- in text
-// or an image's data a quote is escaped or can't appear).
-const asListed = (spell: Spell): Spell => {
+// can be hundreds of MB), only whether it has them and how many; and their size only when it's
+// asked for (the storage manager's), measuring them being the costly part.
+const asListed = (spell: Spell, withSize: boolean): Spell => {
   const { pagesContent, originalPagesContent, ...rest } = spell;
-  const bytes = [pagesContent, originalPagesContent].reduce((sum, text) => sum + (text ? new Blob([text]).size : 0), 0);
-  const count = pagesContent ? pagesContent.split('"type":"doc"').length - 1 : 0;
-  return { ...rest, listedPages: { present: !!pagesContent, count, bytes } };
+  const listedPages: NonNullable<Spell['listedPages']> = { present: !!pagesContent, count: pagesContent ? countPages(pagesContent) : 0 };
+  if (withSize) listedPages.bytes = [pagesContent, originalPagesContent].reduce((sum, text) => sum + (text ? utf8Length(text) : 0), 0);
+  return { ...rest, listedPages };
 };
 
 // The user's spells, as listed (see asListed). Read one record at a time (a cursor, not
 // getAll), each one's pages dropped as it's read: all of them at once could take more memory
 // than the page has, and the browser would kill it.
-const readSpellsFromStore = async (userId: string | undefined): Promise<Spell[]> => {
+const readSpellsFromStore = async (userId: string | undefined, withSize: boolean): Promise<Spell[]> => {
   // No caster, no spells: the store holds every account's that used this browser, and a list
   // asked for before the session is read must not show them (they'd flash, then vanish).
   if (userId == null || userId === '') return [];
@@ -421,7 +446,7 @@ const readSpellsFromStore = async (userId: string | undefined): Promise<Spell[]>
         if (!cursor) { resolve(found); return; }
         // WebKit/Safari can hand back null entries for records deleted concurrently.
         const spell = cursor.value as Spell | null;
-        if (spell != null && keep(spell)) found.push(asListed(spell));
+        if (spell != null && keep(spell)) found.push(asListed(spell, withSize));
         cursor.continue();
       };
     });
@@ -438,9 +463,10 @@ const readSpellsFromStore = async (userId: string | undefined): Promise<Spell[]>
   return matched;
 };
 
-export const getSpellsFromDB = async (userId: string | undefined): Promise<Spell[]> => {
+// `sizes`: also how many bytes each one's pages take (listedPages.bytes), for what shows it.
+export const getSpellsFromDB = async (userId: string | undefined, { sizes = false }: { sizes?: boolean } = {}): Promise<Spell[]> => {
   const [spells, stored, frames] = await Promise.all([
-    readSpellsFromStore(userId),
+    readSpellsFromStore(userId, sizes),
     getAllStoredProgress().catch(() => new Map()),
     getAllStoredCoverFrames().catch(() => new Map<string, CoverFrameRecord>()),
   ]);
@@ -767,7 +793,7 @@ export const resetAllSpellProgress = async (userId: string): Promise<number> => 
     request.onsuccess = () => resolve(request.result.map(String));
     request.onerror = () => reject(request.error);
   });
-  if (ids.length === 0) ids = (await readSpellsFromStore(userId)).map(spell => spell.id);
+  if (ids.length === 0) ids = (await readSpellsFromStore(userId, false)).map(spell => spell.id);
   await setStoredProgressMany(ids.map(spellId => ({ spellId, userId, progress: initialSpellProgress() })));
   return ids.length;
 };

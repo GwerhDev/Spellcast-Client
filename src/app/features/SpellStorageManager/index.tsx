@@ -53,7 +53,7 @@ export const SpellStorageManager = () => {
 
   const reload = useCallback(async () => {
     const [spells, pdfSizes, audioSummary, repositorySizes] = await Promise.all([
-      getSpellsFromDB(userData.id),
+      getSpellsFromDB(userData.id, { sizes: true }),
       getAllOriginalPdfSizes(),
       getAudioCacheSummary(),
       // What the versions take is a part of the picture, not the whole of it: their database

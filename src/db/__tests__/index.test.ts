@@ -96,17 +96,27 @@ describe('db/index.ts CRUD', () => {
 
   // A list never holds every spell's pages (images and all) in memory: only whether a spell
   // has them, how many, and their size.
-  it('getSpellsFromDB lists spells without their pages, with their count and size', async () => {
+  it('getSpellsFromDB lists spells without their pages, with their count, and their size when asked', async () => {
     const { saveSpellToDB, getSpellsFromDB, getSpellById } = await importDb();
-    const pages = JSON.stringify([{ type: 'doc', content: [] }, { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'say "type":"doc"' }] }] }]);
+    const pages = JSON.stringify([{ type: 'doc', content: [] }, { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'say "type":"doc", ñandú 漢字 🧙‍♂️' }] }] }]);
     const id = await saveSpellToDB(seedSpell({ userId: 'user-1', pagesContent: pages }));
 
     const [listed] = await getSpellsFromDB('user-1');
     expect(listed.pagesContent).toBeUndefined();
     expect(listed.originalPagesContent).toBeUndefined();
-    expect(listed.listedPages).toEqual({ present: true, count: 2, bytes: new TextEncoder().encode(pages).length });
+    // Measuring the pages is the costly part: a plain list doesn't.
+    expect(listed.listedPages).toEqual({ present: true, count: 2 });
+    const [sized] = await getSpellsFromDB('user-1', { sizes: true });
+    expect(sized.listedPages).toEqual({ present: true, count: 2, bytes: new TextEncoder().encode(pages).length });
     // Read on its own, a spell has its pages.
     expect((await getSpellById(id, 'user-1'))?.pagesContent).toBe(pages);
+  });
+
+  it('utf8Length counts what UTF-8 takes, as encoding it would, without encoding it', async () => {
+    const { utf8Length } = await importDb();
+    for (const text of ['', 'plain', 'ñandú', '漢字', '🧙‍♂️ spell', 'a\ud800b', 'end\ud800', '\udc00 alone', 'pair \ud83d\ude00']) {
+      expect(utf8Length(text)).toBe(new TextEncoder().encode(text).length);
+    }
   });
 
   it('getSpellsFromDB returns an empty list for a user with no spells', async () => {

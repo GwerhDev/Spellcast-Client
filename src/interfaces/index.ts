@@ -93,8 +93,9 @@ export interface Spell {
   // keyed by `id`, not stored on this record.
   originalPagesContent?: string;
   // On a spell read as part of a list (getSpellsFromDB), whose pages aren't read: whether it
-  // has pages, how many, and how many bytes they take (its pages and its original pages).
-  listedPages?: { present: boolean; count: number; bytes: number };
+  // has pages, how many, and how many bytes they take (its pages and its original pages; only
+  // when the list was asked for sizes, see getSpellsFromDB).
+  listedPages?: { present: boolean; count: number; bytes?: number };
   // TCORE-97: social/feed metadata, all optional -- prefilled from the PDF's own Info/XMP
   // dictionary at import time (see extractPdfMetadata in pdfUtils.ts), always editable.
   description?: string;
