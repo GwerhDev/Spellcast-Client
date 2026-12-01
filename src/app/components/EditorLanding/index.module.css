@@ -41,7 +41,7 @@
    face, and its border, a hexagon behind the face. The button itself isn't masked: its glow
    (drop shadows of what it draws, so shaped as the hexagon) isn't cut off. */
 .card {
-  --hex-w: 200px;
+  --hex-w: 150px;
   --hex-color: var(--color-primary);
   flex-shrink: 0;
   width: var(--hex-w);
@@ -82,8 +82,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.9rem;
-  padding: 0 18%;
+  gap: 0.6rem;
+  padding: 0 14%;
   box-sizing: border-box;
   /* A faint sheen across its face. */
   background: var(--surface-sheen), var(--surface-bg);
@@ -180,10 +180,6 @@
     gap: 0;
   }
 
-  .card {
-    --hex-w: 150px;
-  }
-
   .card:first-child {
     translate: calc(var(--hex-w) / -4 - 3px) 0;
   }
@@ -193,10 +189,6 @@
     margin-top: calc(var(--hex-w) * 1.1547 / -4 + 6px);
   }
 
-  .face {
-    gap: 0.6rem;
-    padding: 0 14%;
-  }
 }
 
 /* Without motion: the states change at once, nothing moves or scales, no shine. */
