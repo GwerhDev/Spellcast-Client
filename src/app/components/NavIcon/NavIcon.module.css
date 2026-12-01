@@ -237,8 +237,8 @@
   animation: write 0.9s ease-in-out infinite;
 }
 
-/* The editor's quill writes on its scroll the same way, on its own nib. */
-.quill.editorQuill { transform-origin: 41.6% 63.87%; }   /* its nib, (213, 327) */
+/* The editor's quill writes the same way, on its own nib. */
+.quill.editorQuill { transform-origin: 7.81% 96.97%; }   /* its nib, (40, 496.5) */
 
 @keyframes write {
   0%, 100% { transform: rotate(0deg) translateX(0); }

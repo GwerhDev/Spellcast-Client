@@ -10,12 +10,13 @@ export const ALTAR_FLAME = 'M256 24C256 24 328 96 328 152A72 72 0 0 1 184 152C18
 export const ALTAR_CANDLE_LEFT = 'M76 64C76 64 98 88 98 104A22 22 0 0 1 54 104C54 88 76 64 76 64Z';
 export const ALTAR_CANDLE_RIGHT = 'M436 64C436 64 458 88 458 104A22 22 0 0 1 414 104C414 88 436 64 436 64Z';
 
-/** The grimoire's cover: its spine's band and its star cut in it; hinged at its spine (x 32). */
-export const GRIMOIRE_COVER = 'M64 16H384A32 32 0 0 1 416 48V368A32 32 0 0 1 384 400H64A32 32 0 0 1 32 368V48A32 32 0 0 1 64 16ZM80 48V368H104V48ZM260 104L232 180L156 208L232 236L260 312L288 236L364 208L288 180Z';
+/** The grimoire's cover: its spine's band and its star cut in it (taller than it's wide); hinged
+ *  at its spine (x 32). */
+export const GRIMOIRE_COVER = 'M64 16H384A32 32 0 0 1 416 48V368A32 32 0 0 1 384 400H64A32 32 0 0 1 32 368V48A32 32 0 0 1 64 16ZM80 48V368H104V48ZM260 80L236 184L184 208L236 232L260 336L284 232L336 208L284 184Z';
 /** Its clasp, holding the cover shut. */
 export const GRIMOIRE_CLASP = 'M416 160H424A24 24 0 0 1 448 184V232A24 24 0 0 1 424 256H416Z';
 /** Its pages' edges, below the cover. */
-export const GRIMOIRE_BASE = 'M72 424H400A16 16 0 0 1 416 440V480A16 16 0 0 1 400 496H72A36 36 0 0 1 72 424ZM400 448H112V472H400Z';
+export const GRIMOIRE_BASE = 'M72 424H400A16 16 0 0 1 416 440V480A16 16 0 0 1 400 496H72A36 36 0 0 1 72 424ZM392 448H112A12 12 0 0 0 112 472H392Z';
 /** Open, the page under the cover: the right-hand page, lines of writing from its fold (not in
  *  the library's closed book). Drawn in the closed book's grid; opening, the book narrows to its
  *  half of the spread. */
@@ -37,11 +38,9 @@ export const CHEST_PLUG = 'M209 237V276A31 31 0 0 0 240 307H272A31 31 0 0 0 303 
 /** Open, the piece that fills the lid's notch (its hasp turned away with its front). */
 export const CHEST_LID_PLUG = 'M209 169V219H303V169Z';
 
-/** The editor's quill, as in the library: its vane, its shaft cut down it, its nib; the nib's
- *  point at (213, 327), on the scroll. */
-export const EDITOR_QUILL = 'M488 24C400 32 288 96 256 208L240 272L304 256C416 216 480 128 488 24ZM460 52L288 250L278 242L450 44ZM244 270L262 288L222 336L204 318Z';
-/** Its unrolled scroll, as in the library: its two rollers, its sheet, two lines on it. */
-export const EDITOR_SCROLL = 'M48 344A24 24 0 0 1 72 320H88A24 24 0 0 1 112 344V472A24 24 0 0 1 88 496H72A24 24 0 0 1 48 472ZM400 344A24 24 0 0 1 424 320H440A24 24 0 0 1 464 344V472A24 24 0 0 1 440 496H424A24 24 0 0 1 400 472ZM112 344H400V472H112ZM144 376V392H368V376ZM144 424V440H320V424Z';
+/** The editor's quill, as in the library (the whole icon): its plume, its shaft cut down it, its
+ *  nib; the nib's point at (40, 496.5). */
+export const EDITOR_QUILL = 'M40 496.5C47.5 480 57 446.5 65 403.5L98 356C82 283.5 99 193 156.5 130C257.5 42.5 380.5 17.5 480 36.5C475 72 460 105.5 437.5 134L365 147.5L414.5 164.5C392.5 191 368.5 215 344 236.5L275 251L315.5 264.5C263 317 199.5 363.5 122 380L88 429C68 460 50.5 483.5 40 496.5ZM134.5 309C202.5 229.5 300 139 408.5 70C295 133.5 186.5 213 117 291.5A12.5 12.5 0 0 0 134.5 309Z';
 
 /** The caster: its hooded figure, as in the library. */
 export const CASTER_BODY = 'M224 8C296 64 368 120 368 208C368 256 352 288 336 304C416 328 448 384 448 480H0C0 384 32 328 112 304C96 288 80 256 80 208C80 120 152 64 224 8ZM224 112C184 136 152 176 152 216C152 256 184 288 224 288C264 288 296 256 296 216C296 176 264 136 224 112Z';
