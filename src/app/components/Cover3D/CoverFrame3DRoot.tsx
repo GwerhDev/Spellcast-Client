@@ -95,10 +95,13 @@ const PageBooks: React.FC = () => {
   );
 };
 
+// Its place is a wrapper's, not the canvas's own: Canvas writes `position: relative` inline on
+// itself, which no stylesheet rule would override -- so the wrapper is what's placed (over its
+// container, or the screen on a phone: see .cover-frame-3d-root in globals.css), the canvas
+// filling it.
 export const CoverFrame3DRoot: React.FC = () => (
-  <Canvas
+  <div
     data-testid="cover-frame-3d-root"
-    // Its place (over its container, or the screen on a phone: see globals.css).
     className="cover-frame-3d-root"
     style={{
       // Only draws: the cards under it take the pointer, as they do flat.
@@ -107,16 +110,19 @@ export const CoverFrame3DRoot: React.FC = () => (
       // keeps itself on top (its own stacking context, see globals.css).
       zIndex: 1,
     }}
-    // Drawn only when something changes: the books follow the page (see usePageFrames).
-    frameloop="demand"
-    gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
-    dpr={[1, 2]}
   >
-    <PageCamera />
-    <ambientLight intensity={1.1} />
-    <directionalLight position={[300, 500, 900]} intensity={1.6} />
-    <directionalLight position={[-400, -200, 600]} intensity={0.5} />
-    <PageBooks />
-  </Canvas>
+    <Canvas
+      // Drawn only when something changes: the books follow the page (see usePageFrames).
+      frameloop="demand"
+      gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
+      dpr={[1, 2]}
+    >
+      <PageCamera />
+      <ambientLight intensity={1.1} />
+      <directionalLight position={[300, 500, 900]} intensity={1.6} />
+      <directionalLight position={[-400, -200, 600]} intensity={0.5} />
+      <PageBooks />
+    </Canvas>
+  </div>
 );
 
