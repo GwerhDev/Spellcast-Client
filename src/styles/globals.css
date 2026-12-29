@@ -276,9 +276,6 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  /* Edge to edge of the window: out over main's inset (that's the app's frame's, not the
-     header's), so its icons sit as far from the edges as in every other app. */
-  margin-inline: -0.5rem;
   height: var(--nhexa-desktop-header-height);
   min-height: var(--nhexa-desktop-header-height);
   max-height: var(--nhexa-desktop-header-height);
@@ -289,6 +286,14 @@
   /* Its icons clear the window's edge (the same on both sides: the title stays centered). */
   padding-inline: var(--nhexa-desktop-header-inline);
   box-sizing: border-box;
+}
+
+/* On the app's surface (the window open), the header's icons take the app's text colors, so
+   they read on a light surface too (the title keeps Spellcast's own color). Minimized, it's
+   over Nhexa's dark desktop again, in the shell's own colors. */
+.app-window:not(:has(> .app-container[data-minimized="true"])) > .header-app {
+  --nhexa-desktop-icon: var(--text-2);
+  --nhexa-desktop-icon-hover: var(--text-1);
 }
 
 .header-spacer {
@@ -623,6 +628,13 @@
     top: 0;
     z-index: 98;
     background: var(--component-background);
+    transition: background-color 0.3s ease;
+  }
+
+  /* Minimized, over Nhexa's desktop as on a wide screen (see .app-window): the desktop shows
+     behind it. */
+  .app-window:has(> .app-container[data-minimized="true"]) > .header-app {
+    background-color: transparent;
   }
 
   /* The 3D covers' canvas covers the screen, not the whole (now as tall as its content) page:
