@@ -186,8 +186,6 @@ main {
   padding: 0;
   width: 100vw;
   flex-grow: 1;
-  padding-inline: .5rem;
-  padding-bottom: .5rem;
   max-width: var(--max-width);
   display: flex;
   flex-direction: column;

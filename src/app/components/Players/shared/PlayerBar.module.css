@@ -16,7 +16,10 @@
 
 .audioPlayerContainer {
   width: 100%;
-  padding: .5rem;
+  padding: .5rem 1.25rem;
+  /* The cover sits on the left edge as it is; the icons on the right carry their buttons'
+     padding (--player-icon-padding's inline part): less here, so both look as far in. */
+  padding-right: calc(1.25rem - clamp(6px, 2vw, 8px));
   display: flex;
   align-items: center;
   justify-content: space-between;

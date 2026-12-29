@@ -193,7 +193,6 @@
   overflow-y: auto;
   border-top-left-radius: 10px;
   border-bottom-left-radius: 10px;
-  background: var(--component-background);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.15s ease;

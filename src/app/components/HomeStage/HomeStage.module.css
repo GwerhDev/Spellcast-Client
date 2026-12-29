@@ -11,6 +11,10 @@
   flex-direction: column;
   overflow: clip;
   border-radius: inherit;
+  /* The player floats over the bottom of the page (see PlayerDock) and the stage goes on under
+     it, its cover reaching the bottom: what's on the stage ends above the player (its height,
+     published by the dock), as on a phone above the menu (below). */
+  padding-bottom: var(--player-dock-room, 0px);
 }
 
 .scroller {
@@ -130,7 +134,7 @@
    room, the secondary content hanging from it, over the scene. */
 .dockAnchor {
   position: sticky;
-  bottom: 0;
+  bottom: var(--player-dock-room, 0px);
   height: 0;
   z-index: 1;
 }

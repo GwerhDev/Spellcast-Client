@@ -5,6 +5,26 @@
   display: flex;
   position: relative;
   flex-direction: column;
+  /* The page, inset in the app's surface, as .dashboard-sections (globals.css). */
+  background: var(--viewer-background);
+  border-top: 1px solid var(--glass-rim-top);
+  border-left: 1px solid var(--glass-rim);
+  border-top-left-radius: 10px;
+  /* The player floats over its bottom (see PlayerDock): the reader ends above it. */
+  padding-bottom: var(--player-dock-room, 0px);
+}
+
+/* Fullscreen, nothing beside it: square to the window's edges. */
+/* Edge to edge of the screen on a phone: only its top edge meets the app's surface. */
+@media (max-width: 1024px) {
+  .pdfReaderContainer {
+    border-left: none;
+  }
+}
+
+:global(body.fullscreen-reader) .pdfReaderContainer {
+  border: none;
+  border-radius: 0;
 }
 
 .textContainer {

@@ -1,9 +1,26 @@
+/* Over the bottom of the page (its parent, the viewer, is positioned), inside it. */
 .slot {
-  flex-shrink: 0;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
 }
 
+/* Floating in the page: apart from its edges, its own corners, a shadow under it. */
 .dock {
+  margin: 0.75rem;
+  border: 1px solid var(--glass-rim);
+  border-top-color: var(--glass-rim-top);
+  border-radius: 10px;
+  box-shadow: var(--glass-shadow);
   transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+/* As wide as its slot, less its margins (not .audioplayer-container's 100%, which would push
+   it past the window's edge by them). */
+.slot .dock {
+  width: auto;
 }
 
 /* Nothing loaded: an empty slot the size of the player, rising from the bottom of the

@@ -134,7 +134,7 @@ export default function DefaultLayout() {
           className="app-container"
           data-minimized={minimized}
           onClick={minimized ? () => dispatch(setMinimized(false)) : undefined}
-          animate={minimized ? { scale: 0.52, y: '-8%', borderRadius: 16 } : { scale: 1, y: 0, borderRadius: 10 }}
+          animate={minimized ? { scale: 0.52, y: '-8%', borderRadius: 16 } : { scale: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 260, damping: 30 }}
           style={{ transformOrigin: 'center' }}
         >
@@ -155,6 +155,9 @@ export default function DefaultLayout() {
               <ReaderSettings />
               <EditorSettings />
               <PdfUploadQueue />
+              <PlayerDock>
+                {!isMobile && player}
+              </PlayerDock>
             </div>
             {/* TCORE-124: mounted on .dashboard-container (position: relative, see
                 globals.css), NOT .app-viewer -- .app-viewer's own width reflows for ~220ms
@@ -178,9 +181,6 @@ export default function DefaultLayout() {
           {/* The player's bar, also a drop target for spells: dropping one loads it (or
               switches to it), and with nothing loaded the bar appears while a spell is dragged
               near the bottom. */}
-          <PlayerDock>
-            {!isMobile && player}
-          </PlayerDock>
           <LogoutModal />
           <AttentionGuardModal show={showAttentionGuard} onContinue={handleAttentionGuardContinue} />
         </motion.div>

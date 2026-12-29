@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useCallback, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -23,13 +23,13 @@ interface PlayerDockProps {
 // The bar at the bottom where the player lives, and a drop target for spells: with a spell
 // loaded it's the player itself (dropping switches spells); with none it only appears when
 // asked to (showEmpty), as an empty slot to drop one into.
-// The bar opens its place in the layout (its height, and the layout's gap above it) while
-// the player rises into it, and closes it the same way when unloaded -- instead of the page
-// jumping to make room. Clipped only while it moves, so the player's shadows and menus
-// aren't cut once it's there.
-const GAP = '0.5rem'; // .app-container's gap (globals.css)
-const slotIn = { height: 'auto', marginTop: 0, transitionEnd: { overflow: 'visible' } };
-const slotOut = { height: 0, marginTop: `-${GAP}`, overflow: 'hidden' };
+// The bar floats over the bottom of the page, inside it. It opens (its height, its margins
+// included) while the player rises into it, and closes the same way when unloaded. Clipped
+// only while it moves, so the player's shadows and menus aren't cut once it's there.
+// How tall it is right now goes to its parent as --player-dock-room, so the page keeps that
+// much room at its end: nothing on it stays hidden under the player.
+const slotIn = { height: 'auto', transitionEnd: { overflow: 'visible' } };
+const slotOut = { height: 0, overflow: 'hidden' };
 const barIn = { opacity: 1, y: 0 };
 const barOut = { opacity: 0, y: 24 };
 
@@ -37,6 +37,21 @@ export const PlayerDock = ({ children, showEmpty, highlighted, hint, onDragEnter
   const hasPlayer = !!children;
   const dropHandlers = { onDragEnter, onDragOver, onDragLeave, onDrop };
   const reduced = useReducedMotion();
+  const stopRoom = useRef<(() => void) | null>(null);
+  const slotRef = useCallback((slot: HTMLDivElement | null) => {
+    stopRoom.current?.();
+    stopRoom.current = null;
+    const room = slot?.parentElement;
+    if (!slot || !room || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      room.style.setProperty('--player-dock-room', `${slot.offsetHeight}px`);
+    });
+    observer.observe(slot);
+    stopRoom.current = () => {
+      observer.disconnect();
+      room.style.removeProperty('--player-dock-room');
+    };
+  }, []);
   const transition = reduced ? { duration: 0 } : { duration: 0.38, ease: [0.22, 1, 0.36, 1] as const };
 
   return (
@@ -62,6 +77,7 @@ export const PlayerDock = ({ children, showEmpty, highlighted, hint, onDragEnter
         {hasPlayer && (
           <motion.div
             key="dock"
+            ref={slotRef}
             data-testid="player-dock-slot"
             className={s.slot}
             initial={slotOut}
