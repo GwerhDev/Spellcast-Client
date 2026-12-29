@@ -112,6 +112,9 @@ export const CoverFrame3DRoot: React.FC = () => (
     }}
   >
     <Canvas
+      // Never the pointer's, the canvas's own box too: Canvas writes `pointer-events: auto`
+      // inline on itself, which would take every click and drag on the page under it.
+      style={{ pointerEvents: 'none' }}
       // Drawn only when something changes: the books follow the page (see usePageFrames).
       frameloop="demand"
       gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
