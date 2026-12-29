@@ -155,6 +155,9 @@ export default function DefaultLayout() {
               <ReaderSettings />
               <EditorSettings />
               <PdfUploadQueue />
+              {/* The player's bar, floating over the bottom of the page, also a drop target for
+                  spells: dropping one loads it (or switches to it), and with nothing loaded the
+                  bar appears while a spell is dragged near the bottom. */}
               <PlayerDock>
                 {!isMobile && player}
               </PlayerDock>
@@ -178,9 +181,6 @@ export default function DefaultLayout() {
               </Suspense>
             )}
           </div>
-          {/* The player's bar, also a drop target for spells: dropping one loads it (or
-              switches to it), and with nothing loaded the bar appears while a spell is dragged
-              near the bottom. */}
           <LogoutModal />
           <AttentionGuardModal show={showAttentionGuard} onContinue={handleAttentionGuardContinue} />
         </motion.div>

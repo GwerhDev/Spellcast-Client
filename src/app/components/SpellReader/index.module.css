@@ -14,7 +14,6 @@
   padding-bottom: var(--player-dock-room, 0px);
 }
 
-/* Fullscreen, nothing beside it: square to the window's edges. */
 /* Edge to edge of the screen on a phone: only its top edge meets the app's surface. */
 @media (max-width: 1024px) {
   .pdfReaderContainer {
@@ -22,6 +21,7 @@
   }
 }
 
+/* Fullscreen, nothing beside it: square to the window's edges. */
 :global(body.fullscreen-reader) .pdfReaderContainer {
   border: none;
   border-radius: 0;
